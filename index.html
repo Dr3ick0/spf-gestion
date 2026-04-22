@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>SPF – Gestión</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{background:#0a0f1e;color:#e2e8f0;font-family:'Syne',sans-serif;font-size:15px}
+:root{
+  --accent:#3b82f6;--accent2:#60a5fa;
+  --green:#22c55e;--red:#ef4444;--amber:#f59e0b;
+  --border:#1e3a5f;--text:#cbd5e1;--text2:#94a3b8;
+  --navy2:#111827;--bottom-nav:64px;--radius:12px;
+}
+.app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.topbar{background:linear-gradient(135deg,#0f172a,#1e3a5f);border-bottom:2px solid var(--accent);
+  padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;gap:.5rem}
+.topbar-title{font-size:1rem;font-weight:800;color:#fff;line-height:1.2}
+.topbar-title span{color:var(--accent2)}
+.topbar-sub{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--text2)}
+.proxy-pill{font-family:'IBM Plex Mono',monospace;font-size:.52rem;color:var(--amber);
+  background:#1a1200;border:1px solid var(--amber);border-radius:6px;padding:3px 7px;white-space:nowrap;flex-shrink:0}
+.main{flex:1;padding:1rem;padding-bottom:calc(var(--bottom-nav) + 1rem);overflow-y:auto}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--bottom-nav);
+  background:#0d1526;border-top:1px solid var(--border);display:flex;z-index:100}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;color:var(--text2);font-size:.6rem;font-weight:600;
+  transition:color .15s;padding:.25rem;border:none;background:none;font-family:'Syne',sans-serif}
+.bnav-item.active{color:var(--accent2)}
+.bnav-icon{font-size:1.3rem;line-height:1}
+.cards-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem}
+.card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem}
+.card-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;color:var(--text2);text-transform:uppercase;margin-bottom:.4rem}
+.stat-val{font-size:1.8rem;font-weight:800;color:#fff;line-height:1}
+.stat-sub{font-size:.68rem;color:var(--text2);margin-top:.2rem}
+.page-title{font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.15rem}
+.page-sub{font-size:.7rem;color:var(--text2);margin-bottom:1.1rem;font-family:'IBM Plex Mono',monospace}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.65rem;font-weight:700;white-space:nowrap}
+.b-green{background:#052e16;color:var(--green);border:1px solid #166534}
+.b-red{background:#2d0a0a;color:var(--red);border:1px solid #7f1d1d}
+.b-amber{background:#2d1b00;color:var(--amber);border:1px solid #78350f}
+.b-blue{background:#0c1f3d;color:var(--accent2);border:1px solid #1d4ed8}
+.b-gray{background:#1e293b;color:var(--text2);border:1px solid #334155}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;
+  padding:.55rem 1rem;border-radius:9px;font-weight:700;font-size:.82rem;
+  cursor:pointer;border:none;font-family:'Syne',sans-serif;transition:all .15s;
+  min-height:44px;touch-action:manipulation}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-danger{background:#7f1d1d;color:#fca5a5}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid #334155}
+.btn-ghost:active{background:#1e293b}
+.btn-sm{min-height:36px;padding:.3rem .7rem;font-size:.75rem}
+.form-grid{display:flex;flex-direction:column;gap:.85rem}
+.form-group{display:flex;flex-direction:column;gap:.3rem}
+label{font-size:.68rem;font-weight:700;color:var(--text2);letter-spacing:.06em;text-transform:uppercase}
+input,select,textarea{background:#1e293b;border:1px solid #334155;border-radius:9px;color:#fff;
+  padding:.65rem .85rem;font-size:.95rem;font-family:'Syne',sans-serif;
+  outline:none;width:100%;min-height:46px;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+select option{background:#1e293b}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.chips{display:flex;gap:.4rem;flex-wrap:nowrap;overflow-x:auto;padding-bottom:.25rem;
+  margin-bottom:.85rem;scrollbar-width:none;-ms-overflow-style:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:.32rem .85rem;border-radius:20px;font-size:.72rem;font-weight:600;
+  cursor:pointer;border:1px solid #334155;background:#1e293b;color:var(--text2);
+  white-space:nowrap;font-family:'Syne',sans-serif;min-height:36px;display:flex;align-items:center}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.search-wrap{position:relative;margin-bottom:.85rem}
+.search-wrap input{padding-left:2.4rem}
+.search-icon{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:var(--text2);pointer-events:none}
+.nov-list{display:flex;flex-direction:column;gap:.6rem}
+.nov-card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem}
+.nov-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;margin-bottom:.4rem}
+.nov-title{font-size:.9rem;font-weight:700;color:#fff}
+.nov-meta{font-size:.67rem;color:var(--text2);margin-top:.2rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.nov-desc{font-size:.78rem;color:var(--text);margin-top:.4rem;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nov-actions{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.65rem;
+  padding-top:.65rem;border-top:1px solid #1e293b}
+.tel-list{display:flex;flex-direction:column;gap:.6rem}
+.tel-card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.tel-head{padding:.65rem 1rem;display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(135deg,#0f2040,#1e3a5f);cursor:pointer}
+.tel-title{font-weight:700;font-size:.88rem;color:#fff}
+.tel-mod{font-size:.62rem;color:var(--text2);font-family:'IBM Plex Mono',monospace}
+.tel-body{padding:.75rem 1rem}
+.tel-hr{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:4px;
+  font-size:.62rem;color:var(--text2);font-weight:600;text-transform:uppercase;
+  padding-bottom:.4rem;border-bottom:1px solid #1e293b;margin-bottom:.4rem}
+.tel-row{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:4px;align-items:center;margin-bottom:.35rem}
+.tel-lbl{font-size:.7rem;font-family:'IBM Plex Mono',monospace;color:var(--text2);font-weight:600}
+.ti{text-align:center;padding:.35rem .2rem;font-size:.88rem;border-radius:7px;
+  border:1px solid #334155;background:#1e293b;color:#fff;width:100%;min-height:40px;
+  font-family:'Syne',sans-serif;outline:none}
+.ti.f{background:#052e16;border-color:#166534;color:var(--green)}
+.ti.d{background:#2d0a0a;border-color:#7f1d1d;color:var(--red)}
+.ti.fa{background:#2d1b00;border-color:#78350f;color:var(--amber)}
+.ip-zones{display:flex;flex-direction:column;gap:.75rem}
+.ip-zone{border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+.ip-zh{padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center}
+.ip-zt{font-weight:700;font-size:.88rem}
+.ip-zs{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text2)}
+.ip-entry{display:flex;justify-content:space-between;align-items:center;
+  padding:.55rem 1rem;border-top:1px solid #1e293b;font-size:.8rem}
+.ip-addr{font-family:'IBM Plex Mono',monospace;color:var(--accent2);font-weight:600}
+.ip-info{font-size:.7rem;color:var(--text2)}
+.empty{text-align:center;padding:1.25rem;color:var(--text2);font-size:.8rem}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#0d1526;border:1px solid var(--border);border-radius:20px 20px 0 0;
+  width:100%;max-height:92vh;max-height:92dvh;overflow-y:auto;
+  padding:1.25rem;padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))}
+.modal-handle{width:40px;height:4px;background:#334155;border-radius:2px;margin:0 auto 1rem}
+.modal-title{font-size:1.05rem;font-weight:800;color:#fff;margin-bottom:1.1rem}
+.divider{border:none;border-top:1px solid var(--border);margin:.85rem 0}
+.recent-item{display:flex;justify-content:space-between;align-items:center;
+  padding:.55rem 0;border-bottom:1px solid #1e293b;gap:.5rem}
+.recent-text{font-size:.82rem;color:#fff;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-date{font-size:.65rem;color:var(--text2);font-family:'IBM Plex Mono',monospace;margin-bottom:.1rem}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#0d1526}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:2px}
+/* Desktop */
+@media(min-width:700px){
+  .bottom-nav{display:none}
+  .main{padding:1.75rem;padding-bottom:1.75rem}
+  .desktop-nav{display:flex;background:#0d1526;border-bottom:1px solid var(--border);padding:.5rem 1.5rem;gap:.25rem}
+  .dnav-item{display:flex;align-items:center;gap:.45rem;padding:.45rem .9rem;cursor:pointer;
+    border-radius:8px;color:var(--text);font-size:.82rem;font-weight:600;
+    border:none;background:none;font-family:'Syne',sans-serif;transition:all .15s}
+  .dnav-item:hover{background:#1e293b;color:#fff}
+  .dnav-item.active{background:#1e3a5f;color:#fff}
+  .cards-row{grid-template-columns:repeat(4,1fr)}
+  .modal-overlay{align-items:center}
+  .modal{border-radius:16px;max-width:540px;max-height:88vh}
+  .modal-handle{display:none}
+}
+@media(max-width:699px){.desktop-nav{display:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect}=React;
+const MODULOS={
+  "Módulo 1-2-3":Array.from({length:12},(_,i)=>`Pabellón ${i+1}`),
+  "Módulo 5":["Celular PB","Celular 1","Celular 2","Celular 3","Celular 4","Celular 5"],
+  "Módulo 6":[...Array.from({length:19},(_,i)=>`Pabellón ${i+31}`),"Pabellón 49a","Pabellón 49b"],
+};
+const ALL_PAB=Object.entries(MODULOS).flatMap(([mod,pabs])=>pabs.map(p=>({mod,pab:p})));
+const REDES=[
+  {id:"oficinas",label:"Oficinas",prefix:"10.2.211",range:"2–249",color:"#3b82f6"},
+  {id:"wifi",label:"WiFi",prefix:"10.3.211",range:"1–254",color:"#22c55e"},
+  {id:"ctrl",label:"Ctrl/HPC",prefix:"10.5.211",range:"1–254",color:"#f59e0b"},
+  {id:"intra",label:"Intra",prefix:"10.7.211",range:"1–254",color:"#a855f7"},
+];
+const TIPOS=["Falla de equipo","Instalación","Retiro","Mantenimiento","Configuración","Otro"];
+const ESTADOS=["Pendiente","En curso","Resuelto","Cancelado"];
+const PRIORS=["Alta","Media","Baja"];
+const LINES=["TPP 1","TPP 2","TPF 1","TPF 2","TPF 3","TPF 4","TPF 5"];
+const TODAY=new Date().toISOString().slice(0,10);
+function uid(){return Math.random().toString(36).slice(2,9)}
+function useLS(key,init){
+  const[v,setV]=useState(()=>{try{const s=localStorage.getItem(key);return s?JSON.parse(s):init;}catch{return init;}});
+  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(v));}catch{}},[key,v]);
+  return[v,setV];
+}
+function eBadge(e){return e==="Resuelto"?"b-green":e==="Pendiente"?"b-amber":e==="En curso"?"b-blue":"b-gray"}
+function pBadge(p){return p==="Alta"?"b-red":p==="Media"?"b-amber":"b-green"}
+
+function Dashboard({goTo}){
+  const[novs]=useLS("nov_v2",[]);
+  const[tel]=useLS("tel_v3",{});
+  const[ips]=useLS("ips_v2",{});
+  const pend=novs.filter(n=>n.estado==="Pendiente").length;
+  const prog=novs.filter(n=>n.estado==="En curso").length;
+  const res=novs.filter(n=>n.estado==="Resuelto").length;
+  const totIPs=Object.values(ips).reduce((a,arr)=>a+(arr?.length||0),0);
+  const totF=Object.values(tel).reduce((a,d)=>a+(d.lines?.reduce((b,l)=>b+l.func,0)||0),0);
+  const totD=Object.values(tel).reduce((a,d)=>a+(d.lines?.reduce((b,l)=>b+l.defect,0)||0),0);
+  const recent=[...novs].sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,5);
+  return(
+    <div>
+      <div className="page-title">Panel General</div>
+      <div className="page-sub">SPF · Comunicaciones e Informática</div>
+      <div className="cards-row">
+        <div className="card" onClick={()=>goTo("novedades")} style={{cursor:"pointer"}}>
+          <div className="card-title">Pendientes</div>
+          <div className="stat-val" style={{color:"var(--amber)"}}>{pend}</div>
+          <div className="stat-sub">En curso: {prog}</div>
+        </div>
+        <div className="card" onClick={()=>goTo("novedades")} style={{cursor:"pointer"}}>
+          <div className="card-title">Resueltos</div>
+          <div className="stat-val" style={{color:"var(--green)"}}>{res}</div>
+          <div className="stat-sub">Total: {novs.length}</div>
+        </div>
+        <div className="card" onClick={()=>goTo("telefonia")} style={{cursor:"pointer"}}>
+          <div className="card-title">Equipos OK</div>
+          <div className="stat-val" style={{color:"var(--green)"}}>{totF}</div>
+          <div className="stat-sub">Defect: {totD}</div>
+        </div>
+        <div className="card" onClick={()=>goTo("ip")} style={{cursor:"pointer"}}>
+          <div className="card-title">IPs asig.</div>
+          <div className="stat-val" style={{color:"var(--accent2)"}}>{totIPs}</div>
+          <div className="stat-sub">4 redes</div>
+        </div>
+      </div>
+      <div className="card" style={{marginBottom:".75rem"}}>
+        <div className="card-title" style={{marginBottom:".75rem"}}>Últimas novedades</div>
+        {recent.length===0&&<div className="empty">Sin novedades aún</div>}
+        {recent.map(n=>(
+          <div key={n.id} className="recent-item">
+            <div style={{flex:1,minWidth:0}}>
+              <div className="recent-date">{n.fecha} · {n.mod||""}</div>
+              <div className="recent-text">{n.pab||"—"} · {n.tipo}</div>
+            </div>
+            <span className={`badge ${eBadge(n.estado)}`}>{n.estado}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:".6rem"}}>
+        {REDES.map(r=>(
+          <div key={r.id} className="card" style={{borderColor:r.color+"55",cursor:"pointer",padding:".75rem"}} onClick={()=>goTo("ip")}>
+            <div className="card-title" style={{color:r.color}}>{r.label}</div>
+            <div style={{fontFamily:"monospace",fontSize:".62rem",color:"var(--text2)"}}>{r.prefix}.x</div>
+            <div style={{fontSize:"1.3rem",fontWeight:800,color:"#fff",marginTop:2}}>{(ips[r.id]||[]).length}<span style={{fontSize:".65rem",fontWeight:400,color:"var(--text2)"}}> IPs</span></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Novedades(){
+  const[items,setItems]=useLS("nov_v2",[]);
+  const[filter,setFilter]=useState("Todos");
+  const[search,setSearch]=useState("");
+  const[modal,setModal]=useState(false);
+  const[editing,setEditing]=useState(null);
+  const[selMod,setSelMod]=useState("");
+  const ef={fecha:TODAY,mod:"",pab:"",tipo:"Falla de equipo",desc:"",tecnico:"",estado:"Pendiente",prioridad:"Media",obs:""};
+  const[form,setForm]=useState(ef);
+  const F=k=>e=>setForm(p=>({...p,[k]:e.target.value}));
+  function openNew(){setEditing(null);setForm(ef);setSelMod("");setModal(true)}
+  function openEdit(i){setEditing(i.id);setForm({...i});setSelMod(i.mod||"");setModal(true)}
+  function save(){if(!form.desc.trim())return;if(editing)setItems(p=>p.map(i=>i.id===editing?{...form,id:editing}:i));else setItems(p=>[{...form,id:uid(),created:Date.now()},...p]);setModal(false)}
+  function del(id){if(confirm("¿Eliminar?"))setItems(p=>p.filter(i=>i.id!==id))}
+  const filtered=items.filter(i=>{if(filter!=="Todos"&&i.estado!==filter)return false;if(search&&!JSON.stringify(i).toLowerCase().includes(search.toLowerCase()))return false;return true;});
+  return(
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:".25rem",gap:".5rem"}}>
+        <div><div className="page-title">Novedades</div><div className="page-sub">Registro diario</div></div>
+        <button className="btn btn-primary btn-sm" onClick={openNew} style={{flexShrink:0,marginTop:4}}>＋ Nueva</button>
+      </div>
+      <div className="chips">{["Todos",...ESTADOS].map(f=><button key={f} className={`chip ${filter===f?"active":""}`} onClick={()=>setFilter(f)}>{f}</button>)}</div>
+      <div className="search-wrap"><span className="search-icon">🔍</span><input placeholder="Buscar..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
+      <div className="nov-list">
+        {filtered.length===0&&<div className="empty">Sin registros</div>}
+        {filtered.map(i=>(
+          <div className="nov-card" key={i.id}>
+            <div className="nov-top">
+              <div style={{flex:1}}>
+                <div className="nov-title">{i.pab||i.mod||"—"} · {i.tipo}</div>
+                <div className="nov-meta"><span>📅 {i.fecha}</span>{i.mod&&<span>📍 {i.mod}</span>}{i.tecnico&&<span>👤 {i.tecnico}</span>}</div>
+              </div>
+              <div style={{display:"flex",flexDirection:"column",gap:4,alignItems:"flex-end"}}>
+                <span className={`badge ${eBadge(i.estado)}`}>{i.estado}</span>
+                <span className={`badge ${pBadge(i.prioridad)}`}>{i.prioridad}</span>
+              </div>
+            </div>
+            {i.desc&&<div className="nov-desc">{i.desc}</div>}
+            <div className="nov-actions">
+              <button className="btn btn-ghost btn-sm" onClick={()=>openEdit(i)}>✏️ Editar</button>
+              <button className="btn btn-danger btn-sm" onClick={()=>del(i.id)}>🗑 Borrar</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {modal&&(
+        <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)setModal(false)}}>
+          <div className="modal">
+            <div className="modal-handle"/>
+            <div className="modal-title">{editing?"Editar novedad":"Nueva novedad"}</div>
+            <div className="form-grid">
+              <div className="form-group"><label>Fecha</label><input type="date" value={form.fecha} onChange={F("fecha")}/></div>
+              <div className="f2">
+                <div className="form-group"><label>Módulo</label>
+                  <select value={form.mod} onChange={e=>{setSelMod(e.target.value);setForm(p=>({...p,mod:e.target.value,pab:""}))}}>
+                    <option value="">— Selec. —</option>{Object.keys(MODULOS).map(m=><option key={m}>{m}</option>)}
+                  </select>
+                </div>
+                <div className="form-group"><label>Pabellón</label>
+                  <select value={form.pab} onChange={F("pab")}>
+                    <option value="">— Selec. —</option>{(selMod?MODULOS[selMod]:[]).map(p=><option key={p}>{p}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="form-group"><label>Tipo</label><select value={form.tipo} onChange={F("tipo")}>{TIPOS.map(t=><option key={t}>{t}</option>)}</select></div>
+              <div className="form-group"><label>Descripción</label><textarea value={form.desc} onChange={F("desc")} placeholder="Detallá la novedad..."/></div>
+              <div className="form-group"><label>Técnico</label><input value={form.tecnico} onChange={F("tecnico")} placeholder="Nombre..."/></div>
+              <div className="f2">
+                <div className="form-group"><label>Estado</label><select value={form.estado} onChange={F("estado")}>{ESTADOS.map(s=><option key={s}>{s}</option>)}</select></div>
+                <div className="form-group"><label>Prioridad</label><select value={form.prioridad} onChange={F("prioridad")}>{PRIORS.map(p=><option key={p}>{p}</option>)}</select></div>
+              </div>
+              <div className="form-group"><label>Observaciones</label><input value={form.obs} onChange={F("obs")} placeholder="Opcionales..."/></div>
+            </div>
+            <hr className="divider"/>
+            <div className="f2"><button className="btn btn-ghost" onClick={()=>setModal(false)}>Cancelar</button><button className="btn btn-primary" onClick={save}>💾 Guardar</button></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Telefonia(){
+  const initData=()=>{const d={};ALL_PAB.forEach(({mod,pab})=>{d[pab]={mod,pab,lines:LINES.map(l=>({label:l,func:0,defect:0,falt:0}))};});return d;};
+  const[data,setData]=useLS("tel_v3",initData());
+  const[filterMod,setFilterMod]=useState("Todos");
+  const[search,setSearch]=useState("");
+  const[expanded,setExpanded]=useState(null);
+  function upd(pab,li,field,val){setData(p=>({...p,[pab]:{...p[pab],lines:p[pab].lines.map((l,i)=>i===li?{...l,[field]:Math.max(0,parseInt(val)||0)}:l)}}))}
+  const visible=ALL_PAB.filter(({mod,pab})=>{if(filterMod!=="Todos"&&mod!==filterMod)return false;if(search&&!pab.toLowerCase().includes(search.toLowerCase()))return false;return true;});
+  const totF=Object.values(data).reduce((a,d)=>a+d.lines.reduce((b,l)=>b+l.func,0),0);
+  const totD=Object.values(data).reduce((a,d)=>a+d.lines.reduce((b,l)=>b+l.defect,0),0);
+  const totFa=Object.values(data).reduce((a,d)=>a+d.lines.reduce((b,l)=>b+l.falt,0),0);
+  return(
+    <div>
+      <div className="page-title">Telefonía</div>
+      <div className="page-sub">2 TPP + 5 TPF por pabellón</div>
+      <div className="cards-row" style={{gridTemplateColumns:"repeat(3,1fr)"}}>
+        <div className="card" style={{padding:".75rem"}}><div className="card-title">Func.</div><div className="stat-val" style={{color:"var(--green)",fontSize:"1.5rem"}}>{totF}</div></div>
+        <div className="card" style={{padding:".75rem"}}><div className="card-title">Defect.</div><div className="stat-val" style={{color:"var(--red)",fontSize:"1.5rem"}}>{totD}</div></div>
+        <div className="card" style={{padding:".75rem"}}><div className="card-title">Falt.</div><div className="stat-val" style={{color:"var(--amber)",fontSize:"1.5rem"}}>{totFa}</div></div>
+      </div>
+      <div className="chips">{["Todos",...Object.keys(MODULOS)].map(m=><button key={m} className={`chip ${filterMod===m?"active":""}`} onClick={()=>setFilterMod(m)}>{m}</button>)}</div>
+      <div className="search-wrap"><span className="search-icon">🔍</span><input placeholder="Buscar pabellón..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
+      <div className="tel-list">
+        {visible.map(({mod,pab})=>{
+          const d=data[pab]||{mod,pab,lines:LINES.map(l=>({label:l,func:0,defect:0,falt:0}))};
+          const tf=d.lines.reduce((a,l)=>a+l.func,0),td=d.lines.reduce((a,l)=>a+l.defect,0),tfa=d.lines.reduce((a,l)=>a+l.falt,0);
+          const open=expanded===pab;
+          return(
+            <div className="tel-card" key={pab}>
+              <div className="tel-head" onClick={()=>setExpanded(open?null:pab)}>
+                <div><div className="tel-title">{pab}</div><div className="tel-mod">{mod}</div></div>
+                <div style={{display:"flex",gap:5,alignItems:"center"}}>
+                  <span className="badge b-green">✓{tf}</span><span className="badge b-red">✗{td}</span><span className="badge b-amber">?{tfa}</span>
+                  <span style={{color:"var(--text2)",marginLeft:2,fontSize:".8rem"}}>{open?"▲":"▼"}</span>
+                </div>
+              </div>
+              {open&&(
+                <div className="tel-body">
+                  <div className="tel-hr"><span/><span style={{textAlign:"center"}}>Func.</span><span style={{textAlign:"center"}}>Defect.</span><span style={{textAlign:"center"}}>Falt.</span></div>
+                  {d.lines.map((l,i)=>(
+                    <div className="tel-row" key={l.label}>
+                      <span className="tel-lbl">{l.label}</span>
+                      <input className="ti f" type="number" min="0" value={l.func} onChange={e=>upd(pab,i,"func",e.target.value)}/>
+                      <input className="ti d" type="number" min="0" value={l.defect} onChange={e=>upd(pab,i,"defect",e.target.value)}/>
+                      <input className="ti fa" type="number" min="0" value={l.falt} onChange={e=>upd(pab,i,"falt",e.target.value)}/>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function GestionIP(){
+  const initIPs=()=>{const d={};REDES.forEach(r=>{d[r.id]=[];});return d;};
+  const[ips,setIPs]=useLS("ips_v2",initIPs());
+  const[modal,setModal]=useState(false);
+  const[zone,setZone]=useState(REDES[0].id);
+  const[editing,setEditing]=useState(null);
+  const ef={last:"",host:"",ubicacion:"",mac:"",usuario:"",obs:""};
+  const[form,setForm]=useState(ef);
+  const F=k=>e=>setForm(p=>({...p,[k]:e.target.value}));
+  function getR(zid){return REDES.find(r=>r.id===zid)}
+  function isUsed(zid,last,excId){return(ips[zid]||[]).some(i=>i.last===last&&i.id!==excId)}
+  function openNew(zid){setZone(zid);setEditing(null);setForm(ef);setModal(true)}
+  function openEdit(zid,item){setZone(zid);setEditing(item.id);setForm({last:item.last,host:item.host,ubicacion:item.ubicacion,mac:item.mac,usuario:item.usuario,obs:item.obs});setModal(true)}
+  function save(){if(!form.last)return;if(isUsed(zone,form.last,editing)){alert("⚠️ IP ya asignada en esta red.");return}const r=getR(zone);const ip=`${r.prefix}.${form.last}`;if(editing)setIPs(p=>({...p,[zone]:p[zone].map(i=>i.id===editing?{...form,ip,id:editing}:i)}));else setIPs(p=>({...p,[zone]:[...p[zone],{...form,ip,id:uid(),fecha:TODAY}]}));setModal(false)}
+  function del(zid,id){if(confirm("¿Eliminar esta IP?"))setIPs(p=>({...p,[zid]:p[zid].filter(i=>i.id!==id)}))}
+  return(
+    <div>
+      <div className="page-title">Gestión de IPs</div>
+      <div className="page-sub">Control de asignación · Sin duplicados</div>
+      <div style={{fontFamily:"monospace",fontSize:".6rem",color:"var(--amber)",background:"#1a1200",border:"1px solid var(--amber)",borderRadius:8,padding:"7px 10px",marginBottom:"1rem",lineHeight:1.7}}>⚙ Proxy: proxydn.spf.ar:3128{"\n"}DNS: 10.2.130.159 / 8.8.8.8</div>
+      <div className="cards-row">
+        {REDES.map(r=>(
+          <div key={r.id} className="card" style={{borderColor:r.color+"55",padding:".75rem"}}>
+            <div className="card-title" style={{color:r.color}}>{r.label}</div>
+            <div style={{fontFamily:"monospace",fontSize:".6rem",color:"var(--text2)"}}>{r.prefix}.x</div>
+            <div style={{fontSize:"1.3rem",fontWeight:800,color:"#fff",marginTop:2}}>{(ips[r.id]||[]).length}<span style={{fontSize:".65rem",fontWeight:400,color:"var(--text2)"}}> IPs</span></div>
+          </div>
+        ))}
+      </div>
+      <div className="ip-zones">
+        {REDES.map(r=>(
+          <div key={r.id} className="ip-zone" style={{borderColor:r.color+"44"}}>
+            <div className="ip-zh" style={{background:r.color+"14"}}>
+              <div><div className="ip-zt" style={{color:r.color}}>{r.label}</div><div className="ip-zs">{r.prefix}.x · Rango: {r.range}</div></div>
+              <button className="btn btn-ghost btn-sm" onClick={()=>openNew(r.id)}>＋ Agregar</button>
+            </div>
+            {(!(ips[r.id])||ips[r.id].length===0)&&<div className="empty">Sin IPs asignadas</div>}
+            {(ips[r.id]||[]).sort((a,b)=>parseInt(a.last)-parseInt(b.last)).map(item=>(
+              <div key={item.id} className="ip-entry">
+                <div><div className="ip-addr">{item.ip}</div><div className="ip-info">{item.host}{item.ubicacion?` · ${item.ubicacion}`:""}</div></div>
+                <div style={{display:"flex",gap:4}}>
+                  <button className="btn btn-ghost btn-sm" onClick={()=>openEdit(r.id,item)}>✏️</button>
+                  <button className="btn btn-danger btn-sm" onClick={()=>del(r.id,item.id)}>🗑</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      {modal&&(
+        <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)setModal(false)}}>
+          <div className="modal">
+            <div className="modal-handle"/>
+            <div className="modal-title">{editing?"Editar IP":"Nueva IP"} · {getR(zone)?.label}</div>
+            <div className="form-grid">
+              <div className="form-group">
+                <label>Dirección IP</label>
+                <div style={{display:"flex",alignItems:"center",gap:6}}>
+                  <span style={{fontFamily:"monospace",fontSize:".8rem",color:"var(--text2)",whiteSpace:"nowrap",flexShrink:0}}>{getR(zone)?.prefix}.</span>
+                  <input type="number" min="1" max="254" placeholder="ej. 50" value={form.last} onChange={F("last")}/>
+                </div>
+                <span style={{fontSize:".65rem",color:"var(--text2)"}}>Rango: {getR(zone)?.range}</span>
+              </div>
+              <div className="form-group"><label>Host / Equipo</label><input value={form.host} onChange={F("host")} placeholder="Nombre del equipo..."/></div>
+              <div className="f2">
+                <div className="form-group"><label>Ubicación</label><input value={form.ubicacion} onChange={F("ubicacion")} placeholder="Pabellón..."/></div>
+                <div className="form-group"><label>MAC Address</label><input value={form.mac} onChange={F("mac")} placeholder="AA:BB:CC..."/></div>
+              </div>
+              <div className="form-group"><label>Usuario / Responsable</label><input value={form.usuario} onChange={F("usuario")}/></div>
+              <div className="form-group"><label>Observaciones</label><input value={form.obs} onChange={F("obs")}/></div>
+            </div>
+            <hr className="divider"/>
+            <div className="f2"><button className="btn btn-ghost" onClick={()=>setModal(false)}>Cancelar</button><button className="btn btn-primary" onClick={save}>💾 Guardar</button></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const NAV=[{id:"dashboard",icon:"🏠",label:"Panel"},{id:"novedades",icon:"📋",label:"Novedades"},{id:"telefonia",icon:"📞",label:"Telefonía"},{id:"ip",icon:"🌐",label:"IPs"}];
+function App(){
+  const[page,setPage]=useState("dashboard");
+  return(
+    <div className="app">
+      <header className="topbar">
+        <div><div className="topbar-title">SPF <span>Gestión</span></div><div className="topbar-sub">Comunicaciones e Informática</div></div>
+        <div className="proxy-pill">Proxy: proxydn.spf.ar:3128</div>
+      </header>
+      <nav className="desktop-nav">{NAV.map(n=><button key={n.id} className={`dnav-item ${page===n.id?"active":""}`} onClick={()=>setPage(n.id)}>{n.icon} {n.label}</button>)}</nav>
+      <main className="main">
+        {page==="dashboard"&&<Dashboard goTo={setPage}/>}
+        {page==="novedades"&&<Novedades/>}
+        {page==="telefonia"&&<Telefonia/>}
+        {page==="ip"&&<GestionIP/>}
+      </main>
+      <nav className="bottom-nav">{NAV.map(n=><button key={n.id} className={`bnav-item ${page===n.id?"active":""}`} onClick={()=>setPage(n.id)}><span className="bnav-icon">{n.icon}</span><span>{n.label}</span></button>)}</nav>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
